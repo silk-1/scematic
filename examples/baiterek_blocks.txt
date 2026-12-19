@@ -1,0 +1,46 @@
+Размер: 100 × 133 × 90 блоков
+Блоков всего: 19 266
+Разных блоков: 79
+
+Сколько чего нужно:
+      4 138  clay
+      1 694  light_blue_glazed_terracotta
+      1 176  polished_diorite
+        908  white_concrete
+        892  diorite
+        806  light_gray_glazed_terracotta
+        670  smooth_stone
+        668  pearlescent_froglight
+        664  cyan_stained_glass
+        540  light_gray_wool
+        442  polished_andesite
+        384  andesite
+        378  birch_wood
+        368  raw_iron_block
+        334  light_gray_stained_glass
+        294  light_blue_stained_glass
+        270  iron_block
+        266  light_gray_concrete
+        260  white_stained_glass
+        248  calcite
+        230  bone_block
+        228  stone
+        226  snow_block
+        186  birch_log
+        176  gray_glazed_terracotta
+        174  chiseled_quartz_block
+        166  smooth_quartz
+        164  sculk_catalyst
+        158  stone_bricks
+        142  gray_wool
+        136  basalt
+        136  glass
+        134  white_wool
+        130  mossy_cobblestone
+        124  brown_glazed_terracotta
+        116  mossy_stone_bricks
+        110  oak_log
+        100  orange_glazed_terracotta
+        100  verdant_froglight
+         86  acacia_wood
+  ... и ещё 39 видов

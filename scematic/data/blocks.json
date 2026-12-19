@@ -1,0 +1,1255 @@
+{
+"version": "1.20.2",
+"blocks": [
+{
+"id": "minecraft:acacia_leaves",
+"color": "#648f27",
+"family": "leaves"
+},
+{
+"id": "minecraft:acacia_log",
+"color": "#965837",
+"family": "log"
+},
+{
+"id": "minecraft:acacia_planks",
+"color": "#a85a32",
+"family": "planks"
+},
+{
+"id": "minecraft:acacia_wood",
+"color": "#676056",
+"family": "wood"
+},
+{
+"id": "minecraft:amethyst_block",
+"color": "#8561bf",
+"family": "metal"
+},
+{
+"id": "minecraft:ancient_debris",
+"color": "#5e423a",
+"family": "stone"
+},
+{
+"id": "minecraft:andesite",
+"color": "#888888",
+"family": "stone"
+},
+{
+"id": "minecraft:azalea_leaves",
+"color": "#5a722c",
+"family": "leaves"
+},
+{
+"id": "minecraft:bamboo_block",
+"color": "#8b8d3e",
+"family": "metal"
+},
+{
+"id": "minecraft:bamboo_planks",
+"color": "#c1ad50",
+"family": "planks"
+},
+{
+"id": "minecraft:basalt",
+"color": "#505156",
+"family": "stone"
+},
+{
+"id": "minecraft:birch_leaves",
+"color": "#688745",
+"family": "leaves"
+},
+{
+"id": "minecraft:birch_log",
+"color": "#c1b387",
+"family": "log"
+},
+{
+"id": "minecraft:birch_planks",
+"color": "#c0af79",
+"family": "planks"
+},
+{
+"id": "minecraft:birch_wood",
+"color": "#d8d7d2",
+"family": "wood"
+},
+{
+"id": "minecraft:black_concrete",
+"color": "#080a0f",
+"family": "concrete"
+},
+{
+"id": "minecraft:black_glazed_terracotta",
+"color": "#431e20",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:black_stained_glass",
+"color": "#191919",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:black_terracotta",
+"color": "#251610",
+"family": "terracotta"
+},
+{
+"id": "minecraft:black_wool",
+"color": "#141519",
+"family": "wool"
+},
+{
+"id": "minecraft:blackstone",
+"color": "#2a2429",
+"family": "stone"
+},
+{
+"id": "minecraft:blue_concrete",
+"color": "#2c2e8f",
+"family": "concrete"
+},
+{
+"id": "minecraft:blue_glazed_terracotta",
+"color": "#2f408b",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:blue_ice",
+"color": "#74a7fd",
+"family": "stone"
+},
+{
+"id": "minecraft:blue_stained_glass",
+"color": "#334cb2",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:blue_terracotta",
+"color": "#4a3b5b",
+"family": "terracotta"
+},
+{
+"id": "minecraft:blue_wool",
+"color": "#35399d",
+"family": "wool"
+},
+{
+"id": "minecraft:bone_block",
+"color": "#d1ceb3",
+"family": "metal"
+},
+{
+"id": "minecraft:bookshelf",
+"color": "#a2824e",
+"family": "stone"
+},
+{
+"id": "minecraft:bricks",
+"color": "#966153",
+"family": "stone"
+},
+{
+"id": "minecraft:brown_concrete",
+"color": "#603b1f",
+"family": "concrete"
+},
+{
+"id": "minecraft:brown_glazed_terracotta",
+"color": "#776a55",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:brown_stained_glass",
+"color": "#664c33",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:brown_terracotta",
+"color": "#4d3323",
+"family": "terracotta"
+},
+{
+"id": "minecraft:brown_wool",
+"color": "#724728",
+"family": "wool"
+},
+{
+"id": "minecraft:calcite",
+"color": "#dfe0dc",
+"family": "stone"
+},
+{
+"id": "minecraft:cherry_leaves",
+"color": "#e5acc2",
+"family": "leaves"
+},
+{
+"id": "minecraft:cherry_log",
+"color": "#b98d89",
+"family": "log"
+},
+{
+"id": "minecraft:cherry_planks",
+"color": "#e2b2ac",
+"family": "planks"
+},
+{
+"id": "minecraft:cherry_wood",
+"color": "#36212c",
+"family": "wood"
+},
+{
+"id": "minecraft:chiseled_deepslate",
+"color": "#363636",
+"family": "stone"
+},
+{
+"id": "minecraft:chiseled_quartz_block",
+"color": "#e7e2d9",
+"family": "metal"
+},
+{
+"id": "minecraft:chiseled_red_sandstone",
+"color": "#b5611f",
+"family": "stone"
+},
+{
+"id": "minecraft:chiseled_sandstone",
+"color": "#dfd6aa",
+"family": "stone"
+},
+{
+"id": "minecraft:chiseled_stone_bricks",
+"color": "#777677",
+"family": "stone"
+},
+{
+"id": "minecraft:clay",
+"color": "#a0a6b3",
+"family": "stone"
+},
+{
+"id": "minecraft:coal_block",
+"color": "#100f0f",
+"family": "metal"
+},
+{
+"id": "minecraft:coarse_dirt",
+"color": "#77553b",
+"family": "stone"
+},
+{
+"id": "minecraft:cobbled_deepslate",
+"color": "#4d4d50",
+"family": "stone"
+},
+{
+"id": "minecraft:cobblestone",
+"color": "#7f7f7f",
+"family": "stone"
+},
+{
+"id": "minecraft:copper_block",
+"color": "#c06b4f",
+"family": "metal"
+},
+{
+"id": "minecraft:cracked_stone_bricks",
+"color": "#767576",
+"family": "stone"
+},
+{
+"id": "minecraft:crafting_table",
+"color": "#a2824e",
+"family": "stone"
+},
+{
+"id": "minecraft:crimson_planks",
+"color": "#653046",
+"family": "planks"
+},
+{
+"id": "minecraft:crying_obsidian",
+"color": "#200a3c",
+"family": "stone"
+},
+{
+"id": "minecraft:cut_red_sandstone",
+"color": "#b5611f",
+"family": "stone"
+},
+{
+"id": "minecraft:cut_sandstone",
+"color": "#dfd6aa",
+"family": "stone"
+},
+{
+"id": "minecraft:cyan_concrete",
+"color": "#157788",
+"family": "concrete"
+},
+{
+"id": "minecraft:cyan_glazed_terracotta",
+"color": "#34767d",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:cyan_stained_glass",
+"color": "#4c7f99",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:cyan_terracotta",
+"color": "#565b5b",
+"family": "terracotta"
+},
+{
+"id": "minecraft:cyan_wool",
+"color": "#158991",
+"family": "wool"
+},
+{
+"id": "minecraft:dark_oak_leaves",
+"color": "#649027",
+"family": "leaves"
+},
+{
+"id": "minecraft:dark_oak_log",
+"color": "#432d16",
+"family": "log"
+},
+{
+"id": "minecraft:dark_oak_planks",
+"color": "#422b14",
+"family": "planks"
+},
+{
+"id": "minecraft:dark_oak_wood",
+"color": "#3c2e1a",
+"family": "wood"
+},
+{
+"id": "minecraft:dark_prismarine",
+"color": "#335b4b",
+"family": "stone"
+},
+{
+"id": "minecraft:deepslate",
+"color": "#575759",
+"family": "stone"
+},
+{
+"id": "minecraft:deepslate_bricks",
+"color": "#464647",
+"family": "stone"
+},
+{
+"id": "minecraft:deepslate_tiles",
+"color": "#363637",
+"family": "stone"
+},
+{
+"id": "minecraft:diamond_block",
+"color": "#62ede4",
+"family": "metal"
+},
+{
+"id": "minecraft:diorite",
+"color": "#bcbcbc",
+"family": "stone"
+},
+{
+"id": "minecraft:dirt",
+"color": "#866043",
+"family": "stone"
+},
+{
+"id": "minecraft:dripstone_block",
+"color": "#866b5c",
+"family": "metal"
+},
+{
+"id": "minecraft:emerald_block",
+"color": "#2acb57",
+"family": "metal"
+},
+{
+"id": "minecraft:end_stone",
+"color": "#dbde9e",
+"family": "stone"
+},
+{
+"id": "minecraft:end_stone_bricks",
+"color": "#dae0a2",
+"family": "stone"
+},
+{
+"id": "minecraft:exposed_copper",
+"color": "#a17d67",
+"family": "stone"
+},
+{
+"id": "minecraft:flowering_azalea_leaves",
+"color": "#636f3c",
+"family": "leaves"
+},
+{
+"id": "minecraft:furnace",
+"color": "#5b5b5b",
+"family": "stone"
+},
+{
+"id": "minecraft:gilded_blackstone",
+"color": "#372a26",
+"family": "stone"
+},
+{
+"id": "minecraft:glass",
+"color": "#afd5db",
+"family": "stone"
+},
+{
+"id": "minecraft:glowstone",
+"color": "#ab8354",
+"family": "stone"
+},
+{
+"id": "minecraft:gold_block",
+"color": "#f6d03d",
+"family": "metal"
+},
+{
+"id": "minecraft:granite",
+"color": "#956755",
+"family": "stone"
+},
+{
+"id": "minecraft:grass_block",
+"color": "#6f9144",
+"family": "metal"
+},
+{
+"id": "minecraft:gravel",
+"color": "#837f7e",
+"family": "stone"
+},
+{
+"id": "minecraft:gray_concrete",
+"color": "#36393d",
+"family": "concrete"
+},
+{
+"id": "minecraft:gray_glazed_terracotta",
+"color": "#535a5d",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:gray_stained_glass",
+"color": "#4c4c4c",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:gray_terracotta",
+"color": "#392a23",
+"family": "terracotta"
+},
+{
+"id": "minecraft:gray_wool",
+"color": "#3e4447",
+"family": "wool"
+},
+{
+"id": "minecraft:green_concrete",
+"color": "#495b24",
+"family": "concrete"
+},
+{
+"id": "minecraft:green_glazed_terracotta",
+"color": "#758e43",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:green_stained_glass",
+"color": "#667f33",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:green_terracotta",
+"color": "#4c532a",
+"family": "terracotta"
+},
+{
+"id": "minecraft:green_wool",
+"color": "#546d1b",
+"family": "wool"
+},
+{
+"id": "minecraft:hay_block",
+"color": "#a58b0c",
+"family": "metal"
+},
+{
+"id": "minecraft:honeycomb_block",
+"color": "#e5941d",
+"family": "metal"
+},
+{
+"id": "minecraft:ice",
+"color": "#91b7fd",
+"family": "stone"
+},
+{
+"id": "minecraft:iron_block",
+"color": "#dcdcdc",
+"family": "metal"
+},
+{
+"id": "minecraft:jukebox",
+"color": "#583a28",
+"family": "stone"
+},
+{
+"id": "minecraft:jungle_leaves",
+"color": "#649027",
+"family": "leaves"
+},
+{
+"id": "minecraft:jungle_log",
+"color": "#956d46",
+"family": "log"
+},
+{
+"id": "minecraft:jungle_planks",
+"color": "#a07350",
+"family": "planks"
+},
+{
+"id": "minecraft:jungle_wood",
+"color": "#554319",
+"family": "wood"
+},
+{
+"id": "minecraft:lapis_block",
+"color": "#1e438c",
+"family": "metal"
+},
+{
+"id": "minecraft:light_blue_concrete",
+"color": "#2389c6",
+"family": "concrete"
+},
+{
+"id": "minecraft:light_blue_glazed_terracotta",
+"color": "#5ea4d0",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:light_blue_stained_glass",
+"color": "#6699d8",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:light_blue_terracotta",
+"color": "#716c89",
+"family": "terracotta"
+},
+{
+"id": "minecraft:light_blue_wool",
+"color": "#3aafd9",
+"family": "wool"
+},
+{
+"id": "minecraft:light_gray_concrete",
+"color": "#7d7d73",
+"family": "concrete"
+},
+{
+"id": "minecraft:light_gray_glazed_terracotta",
+"color": "#90a6a7",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:light_gray_stained_glass",
+"color": "#999999",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:light_gray_terracotta",
+"color": "#876a61",
+"family": "terracotta"
+},
+{
+"id": "minecraft:light_gray_wool",
+"color": "#8e8e86",
+"family": "wool"
+},
+{
+"id": "minecraft:lime_concrete",
+"color": "#5ea818",
+"family": "concrete"
+},
+{
+"id": "minecraft:lime_glazed_terracotta",
+"color": "#a2c537",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:lime_stained_glass",
+"color": "#7fcc19",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:lime_terracotta",
+"color": "#677534",
+"family": "terracotta"
+},
+{
+"id": "minecraft:lime_wool",
+"color": "#70b919",
+"family": "wool"
+},
+{
+"id": "minecraft:magenta_concrete",
+"color": "#a9309f",
+"family": "concrete"
+},
+{
+"id": "minecraft:magenta_glazed_terracotta",
+"color": "#d064bf",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:magenta_stained_glass",
+"color": "#b24cd8",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:magenta_terracotta",
+"color": "#95586c",
+"family": "terracotta"
+},
+{
+"id": "minecraft:magenta_wool",
+"color": "#bd44b3",
+"family": "wool"
+},
+{
+"id": "minecraft:magma_block",
+"color": "#8d3e1e",
+"family": "metal"
+},
+{
+"id": "minecraft:mangrove_leaves",
+"color": "#608a26",
+"family": "leaves"
+},
+{
+"id": "minecraft:mangrove_log",
+"color": "#66302a",
+"family": "log"
+},
+{
+"id": "minecraft:mangrove_planks",
+"color": "#753630",
+"family": "planks"
+},
+{
+"id": "minecraft:mangrove_wood",
+"color": "#534229",
+"family": "wood"
+},
+{
+"id": "minecraft:melon",
+"color": "#6f901e",
+"family": "stone"
+},
+{
+"id": "minecraft:moss_block",
+"color": "#596d2d",
+"family": "metal"
+},
+{
+"id": "minecraft:mossy_cobblestone",
+"color": "#6e765e",
+"family": "stone"
+},
+{
+"id": "minecraft:mossy_stone_bricks",
+"color": "#737969",
+"family": "stone"
+},
+{
+"id": "minecraft:mud",
+"color": "#3c393c",
+"family": "stone"
+},
+{
+"id": "minecraft:mud_bricks",
+"color": "#89674f",
+"family": "stone"
+},
+{
+"id": "minecraft:mycelium",
+"color": "#866043",
+"family": "stone"
+},
+{
+"id": "minecraft:nether_bricks",
+"color": "#2c151a",
+"family": "stone"
+},
+{
+"id": "minecraft:netherite_block",
+"color": "#423d3f",
+"family": "metal"
+},
+{
+"id": "minecraft:netherrack",
+"color": "#612626",
+"family": "stone"
+},
+{
+"id": "minecraft:note_block",
+"color": "#583a28",
+"family": "metal"
+},
+{
+"id": "minecraft:oak_leaves",
+"color": "#638e27",
+"family": "leaves"
+},
+{
+"id": "minecraft:oak_log",
+"color": "#977949",
+"family": "log"
+},
+{
+"id": "minecraft:oak_planks",
+"color": "#a2824e",
+"family": "planks"
+},
+{
+"id": "minecraft:oak_wood",
+"color": "#6d5532",
+"family": "wood"
+},
+{
+"id": "minecraft:obsidian",
+"color": "#0f0a18",
+"family": "stone"
+},
+{
+"id": "minecraft:ochre_froglight",
+"color": "#faf5ce",
+"family": "stone"
+},
+{
+"id": "minecraft:orange_concrete",
+"color": "#e06100",
+"family": "concrete"
+},
+{
+"id": "minecraft:orange_glazed_terracotta",
+"color": "#9a935b",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:orange_stained_glass",
+"color": "#d87f33",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:orange_terracotta",
+"color": "#a15325",
+"family": "terracotta"
+},
+{
+"id": "minecraft:orange_wool",
+"color": "#f07613",
+"family": "wool"
+},
+{
+"id": "minecraft:oxidized_copper",
+"color": "#52a284",
+"family": "stone"
+},
+{
+"id": "minecraft:packed_ice",
+"color": "#8db4fa",
+"family": "stone"
+},
+{
+"id": "minecraft:packed_mud",
+"color": "#8e6a4f",
+"family": "stone"
+},
+{
+"id": "minecraft:pearlescent_froglight",
+"color": "#f5f0ef",
+"family": "stone"
+},
+{
+"id": "minecraft:pink_concrete",
+"color": "#d5658e",
+"family": "concrete"
+},
+{
+"id": "minecraft:pink_glazed_terracotta",
+"color": "#eb9ab5",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:pink_stained_glass",
+"color": "#f27fa5",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:pink_terracotta",
+"color": "#a14e4e",
+"family": "terracotta"
+},
+{
+"id": "minecraft:pink_wool",
+"color": "#ed8dac",
+"family": "wool"
+},
+{
+"id": "minecraft:podzol",
+"color": "#866043",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_andesite",
+"color": "#848685",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_basalt",
+"color": "#636264",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_blackstone",
+"color": "#353038",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_blackstone_bricks",
+"color": "#302a31",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_deepslate",
+"color": "#484849",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_diorite",
+"color": "#c0c1c2",
+"family": "stone"
+},
+{
+"id": "minecraft:polished_granite",
+"color": "#9a6a59",
+"family": "stone"
+},
+{
+"id": "minecraft:prismarine",
+"color": "#62a291",
+"family": "stone"
+},
+{
+"id": "minecraft:prismarine_bricks",
+"color": "#63ab9e",
+"family": "stone"
+},
+{
+"id": "minecraft:pumpkin",
+"color": "#c67618",
+"family": "stone"
+},
+{
+"id": "minecraft:purple_concrete",
+"color": "#641f9c",
+"family": "concrete"
+},
+{
+"id": "minecraft:purple_glazed_terracotta",
+"color": "#6d2f98",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:purple_stained_glass",
+"color": "#7f3fb2",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:purple_terracotta",
+"color": "#764656",
+"family": "terracotta"
+},
+{
+"id": "minecraft:purple_wool",
+"color": "#792aac",
+"family": "wool"
+},
+{
+"id": "minecraft:purpur_block",
+"color": "#a97da9",
+"family": "metal"
+},
+{
+"id": "minecraft:purpur_pillar",
+"color": "#ab80ab",
+"family": "stone"
+},
+{
+"id": "minecraft:quartz_block",
+"color": "#ebe5de",
+"family": "metal"
+},
+{
+"id": "minecraft:quartz_pillar",
+"color": "#ebe5de",
+"family": "stone"
+},
+{
+"id": "minecraft:raw_copper_block",
+"color": "#9a694f",
+"family": "metal"
+},
+{
+"id": "minecraft:raw_gold_block",
+"color": "#dda92e",
+"family": "metal"
+},
+{
+"id": "minecraft:raw_iron_block",
+"color": "#a6876b",
+"family": "metal"
+},
+{
+"id": "minecraft:red_concrete",
+"color": "#8e2020",
+"family": "concrete"
+},
+{
+"id": "minecraft:red_glazed_terracotta",
+"color": "#b53b35",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:red_nether_bricks",
+"color": "#450709",
+"family": "stone"
+},
+{
+"id": "minecraft:red_sand",
+"color": "#be6621",
+"family": "stone"
+},
+{
+"id": "minecraft:red_sandstone",
+"color": "#b9621c",
+"family": "stone"
+},
+{
+"id": "minecraft:red_stained_glass",
+"color": "#993333",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:red_terracotta",
+"color": "#8f3d2e",
+"family": "terracotta"
+},
+{
+"id": "minecraft:red_wool",
+"color": "#a02722",
+"family": "wool"
+},
+{
+"id": "minecraft:redstone_block",
+"color": "#af1805",
+"family": "metal"
+},
+{
+"id": "minecraft:rooted_dirt",
+"color": "#90674c",
+"family": "stone"
+},
+{
+"id": "minecraft:sand",
+"color": "#dbcfa3",
+"family": "stone"
+},
+{
+"id": "minecraft:sandstone",
+"color": "#d7ca9a",
+"family": "stone"
+},
+{
+"id": "minecraft:sculk",
+"color": "#0d1b21",
+"family": "stone"
+},
+{
+"id": "minecraft:sculk_catalyst",
+"color": "#596d6d",
+"family": "stone"
+},
+{
+"id": "minecraft:sea_lantern",
+"color": "#acc8be",
+"family": "stone"
+},
+{
+"id": "minecraft:shroomlight",
+"color": "#f09246",
+"family": "stone"
+},
+{
+"id": "minecraft:smooth_basalt",
+"color": "#48484e",
+"family": "stone"
+},
+{
+"id": "minecraft:smooth_quartz",
+"color": "#ece6df",
+"family": "stone"
+},
+{
+"id": "minecraft:smooth_red_sandstone",
+"color": "#b5611f",
+"family": "stone"
+},
+{
+"id": "minecraft:smooth_sandstone",
+"color": "#dfd6aa",
+"family": "stone"
+},
+{
+"id": "minecraft:smooth_stone",
+"color": "#9e9e9e",
+"family": "stone"
+},
+{
+"id": "minecraft:snow_block",
+"color": "#f9fefe",
+"family": "metal"
+},
+{
+"id": "minecraft:soul_sand",
+"color": "#513e32",
+"family": "stone"
+},
+{
+"id": "minecraft:soul_soil",
+"color": "#4b392e",
+"family": "stone"
+},
+{
+"id": "minecraft:sponge",
+"color": "#c3c04a",
+"family": "stone"
+},
+{
+"id": "minecraft:spruce_leaves",
+"color": "#4e7b4e",
+"family": "leaves"
+},
+{
+"id": "minecraft:spruce_log",
+"color": "#6c502e",
+"family": "log"
+},
+{
+"id": "minecraft:spruce_planks",
+"color": "#725430",
+"family": "planks"
+},
+{
+"id": "minecraft:spruce_wood",
+"color": "#3a2510",
+"family": "wood"
+},
+{
+"id": "minecraft:stone",
+"color": "#7d7d7d",
+"family": "stone"
+},
+{
+"id": "minecraft:stone_bricks",
+"color": "#7a797a",
+"family": "stone"
+},
+{
+"id": "minecraft:stripped_acacia_log",
+"color": "#a65b33",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_acacia_wood",
+"color": "#ae5c3b",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_birch_log",
+"color": "#bfab74",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_birch_wood",
+"color": "#c4b076",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_cherry_log",
+"color": "#dda49d",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_cherry_wood",
+"color": "#d79194",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_dark_oak_log",
+"color": "#412c16",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_dark_oak_wood",
+"color": "#483824",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_jungle_log",
+"color": "#a57a51",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_jungle_wood",
+"color": "#ab8454",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_mangrove_log",
+"color": "#6d2b2b",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_mangrove_wood",
+"color": "#77362f",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_oak_log",
+"color": "#a0814d",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_oak_wood",
+"color": "#b19056",
+"family": "wood"
+},
+{
+"id": "minecraft:stripped_spruce_log",
+"color": "#69502e",
+"family": "log"
+},
+{
+"id": "minecraft:stripped_spruce_wood",
+"color": "#735934",
+"family": "wood"
+},
+{
+"id": "minecraft:target",
+"color": "#e2aa9d",
+"family": "stone"
+},
+{
+"id": "minecraft:terracotta",
+"color": "#985e43",
+"family": "stone"
+},
+{
+"id": "minecraft:tinted_glass",
+"color": "#2e2234",
+"family": "glass"
+},
+{
+"id": "minecraft:tuff",
+"color": "#6c6d66",
+"family": "stone"
+},
+{
+"id": "minecraft:verdant_froglight",
+"color": "#e5f4e4",
+"family": "stone"
+},
+{
+"id": "minecraft:warped_planks",
+"color": "#2b6863",
+"family": "planks"
+},
+{
+"id": "minecraft:weathered_copper",
+"color": "#6c996e",
+"family": "stone"
+},
+{
+"id": "minecraft:white_concrete",
+"color": "#cfd5d6",
+"family": "concrete"
+},
+{
+"id": "minecraft:white_glazed_terracotta",
+"color": "#bcd4ca",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:white_stained_glass",
+"color": "#ffffff",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:white_terracotta",
+"color": "#d1b2a1",
+"family": "terracotta"
+},
+{
+"id": "minecraft:white_wool",
+"color": "#e9ecec",
+"family": "wool"
+},
+{
+"id": "minecraft:yellow_concrete",
+"color": "#f0af15",
+"family": "concrete"
+},
+{
+"id": "minecraft:yellow_glazed_terracotta",
+"color": "#eac058",
+"family": "glazed_terracotta"
+},
+{
+"id": "minecraft:yellow_stained_glass",
+"color": "#e5e533",
+"family": "stained_glass"
+},
+{
+"id": "minecraft:yellow_terracotta",
+"color": "#ba8523",
+"family": "terracotta"
+},
+{
+"id": "minecraft:yellow_wool",
+"color": "#f8c527",
+"family": "wool"
+}
+]
+}
