@@ -1,7 +1,8 @@
 """Окно программы scematic (Tkinter — есть в любом Python на Windows).
 
-Порядок работы: открыть фото -> выбрать тип постройки -> «Построить» ->
-посмотреть превью -> сохранить .schem / .litematic / .nbt.
+Порядок работы:
+    фото → «Построить» → смотрим 3D-превью → «Да, это то» → файлы сохраняются.
+Если не то — меняем настройки (или жмём быструю правку) и строим снова.
 """
 
 from __future__ import annotations
@@ -27,20 +28,33 @@ from .core.exporters import (
     write_structure,
 )
 from .core.palette import PALETTE_PRESETS
-from .core.pipeline import BuildRequest, BuildResult, build
-from .core.render import render_isometric, render_sheet, save_png
+from .core.pipeline import (
+    BuildRequest,
+    BuildResult,
+    finalize,
+    prepare,
+)
+from .core.render import render_front_image, render_isometric, render_sheet, save_png
 from .core.voxel import MODES, BuildSettings
-
-PALETTE_BY_LABEL = {label: key for key, label in PALETTE_PRESETS.items()}
 
 APP_TITLE = "scematic — постройка Minecraft по фото"
 BG = "#eef2f7"
+GOOD = "#1f8b4c"
+BAD = "#b23b3b"
+
+PALETTE_BY_LABEL = {label: key for key, label in PALETTE_PRESETS.items()}
 
 MODE_HINTS = {
     "volume": "Объём: силуэт «надувается» — памятники, машины, статуи, здания целиком.",
     "facade": "Фасад: рельеф по яркости, тонкая постройка — как стена с выступами.",
     "lathe": "Тело вращения: силуэт крутится вокруг оси — башни, колонны, купола (Байтерек, ёлка).",
     "flat": "Плоская картинка: 1 блок толщиной — логотипы, пиксель-арт, панно.",
+}
+
+PREVIEW_TABS = {
+    "iso": "3D",
+    "sheet": "Фото + 3D",
+    "front": "Вид спереди",
 }
 
 
@@ -65,7 +79,7 @@ class PreviewCanvas(tk.Canvas):
         super().__init__(master, **kw)
         self._image: Image.Image | None = None
         self._tk_image: ImageTk.PhotoImage | None = None
-        self._placeholder = "Здесь появится превью постройки"
+        self._placeholder = "Здесь появится 3D-превью постройки"
         self.bind("<Configure>", lambda _e: self._redraw())
 
     def set_image(self, image: Image.Image | None, placeholder: str | None = None) -> None:
@@ -103,8 +117,7 @@ class ScrollablePanel(ttk.Frame):
 
     def __init__(self, master: tk.Misc, width: int = 350) -> None:
         super().__init__(master)
-        self.canvas = tk.Canvas(self, width=width, bg=BG, highlightthickness=0,
-                                bd=0)
+        self.canvas = tk.Canvas(self, width=width, bg=BG, highlightthickness=0, bd=0)
         bar = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.inner = ttk.Frame(self.canvas)
         self._window = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
@@ -133,7 +146,7 @@ class ScrollablePanel(ttk.Frame):
         self.canvas.unbind_all("<Button-5>")
 
     def _on_wheel(self, event: tk.Event) -> None:
-        delta = -1 if event.delta > 0 else 1
+        delta = -1 if getattr(event, "delta", 0) > 0 else 1
         self.canvas.yview_scroll(delta * 2, "units")
 
 
@@ -145,8 +158,12 @@ class ScematicApp(ttk.Frame):
 
         self.photo_path: Path | None = None
         self.result: BuildResult | None = None
+        self._views: dict[str, Image.Image] = {}
+        self._view = tk.StringVar(value="iso")
         self.events: queue.Queue = queue.Queue()
         self.worker: threading.Thread | None = None
+        self._busy_kind = ""
+        self._ready = False
 
         self.mode = tk.StringVar(value="volume")
         self.width_var = tk.IntVar(value=160)
@@ -158,6 +175,11 @@ class ScematicApp(ttk.Frame):
         self.dither_var = tk.IntVar(value=5)
         self.status_var = tk.StringVar(value="Откройте фотографию постройки")
         self.info_var = tk.StringVar(value="Пока ничего не построено")
+        self.confirm_var = tk.StringVar(value="")
+        self.quickfix_hint = tk.StringVar(
+            value="Не то? Правьте настройки слева или жмите быструю правку — "
+                  "превью пересчитается сразу."
+        )
 
         self._build_style()
         self._build_layout()
@@ -166,6 +188,13 @@ class ScematicApp(ttk.Frame):
 
         root.bind("<Control-o>", lambda _e: self.choose_photo())
         root.bind("<Control-Return>", lambda _e: self.start_build())
+
+        for var in (
+            self.mode, self.width_var, self.depth_var, self.shell_var,
+            self.palette_var, self.remove_bg, self.tolerance_var, self.dither_var,
+        ):
+            var.trace_add("write", self._on_settings_changed)
+        self._ready = True
 
     # ---------- оформление ----------
     def _build_style(self) -> None:
@@ -185,8 +214,11 @@ class ScematicApp(ttk.Frame):
         style.configure("Hint.TLabel", foreground="#6b7a8f", background="#ffffff",
                         font=("Segoe UI", 9))
         style.configure("Status.TLabel", foreground="#2b3a4f", background=BG)
+        style.configure("Banner.TLabel", background="#ffffff", font=("Segoe UI Semibold", 12))
         style.configure("Accent.TButton", font=("Segoe UI Semibold", 11), padding=10)
-        style.configure("TButton", padding=6)
+        style.configure("Good.TButton", font=("Segoe UI Semibold", 11), padding=9)
+        style.configure("Plain.TButton", padding=6)
+        style.configure("Tab.TButton", padding=(10, 4))
         style.configure("TRadiobutton", background="#ffffff")
         style.configure("TCheckbutton", background="#ffffff")
 
@@ -221,6 +253,8 @@ class ScematicApp(ttk.Frame):
         scale = ttk.Scale(card, from_=from_, to=to, orient="horizontal", command=handler)
         scale.set(initial)
         scale.pack(fill="x")
+        scale._value_label = value_label  # type: ignore[attr-defined]
+        scale._suffix = suffix  # type: ignore[attr-defined]
         return scale
 
     # ---------- разметка ----------
@@ -235,7 +269,7 @@ class ScematicApp(ttk.Frame):
 
         right = ttk.Frame(self)
         right.grid(row=0, column=1, sticky="nsew")
-        right.rowconfigure(0, weight=1)
+        right.rowconfigure(1, weight=1)
         right.columnconfigure(0, weight=1)
 
         header = ttk.Frame(left)
@@ -243,7 +277,7 @@ class ScematicApp(ttk.Frame):
         ttk.Label(header, text="scematic", style="H1.TLabel").pack(anchor="w")
         ttk.Label(
             header,
-            text="Фото → схематика Minecraft (.schem / .litematic)",
+            text="Фото → 3D-превью → подтверждение → схематика",
             style="Status.TLabel",
         ).pack(anchor="w")
 
@@ -270,8 +304,9 @@ class ScematicApp(ttk.Frame):
 
         # --- 3. размер и блоки
         card = self._card(left, "3. Размер и блоки")
-        self._scale_row(card, "Ширина", 32, 400, 160, " блоков",
-                        on_change=self.width_var.set)
+        self.width_scale = self._scale_row(
+            card, "Ширина", 32, 400, 160, " блоков", on_change=self.width_var.set
+        )
         row = ttk.Frame(card, style="Card.TFrame")
         row.pack(fill="x", pady=(6, 0))
         ttk.Label(row, text="Глубина", style="Card.TLabel").pack(side="left")
@@ -279,8 +314,9 @@ class ScematicApp(ttk.Frame):
             row, width=8, state="readonly", textvariable=self.depth_var,
             values=["авто"] + [str(v) for v in (1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128)],
         ).pack(side="right")
-        self._scale_row(card, "Толщина стенок", 0, 8, 2, " блоков",
-                        on_change=self.shell_var.set)
+        self.shell_scale = self._scale_row(
+            card, "Толщина стенок", 0, 8, 2, " блоков", on_change=self.shell_var.set
+        )
 
         row = ttk.Frame(card, style="Card.TFrame")
         row.pack(fill="x", pady=(6, 0))
@@ -294,10 +330,10 @@ class ScematicApp(ttk.Frame):
         card = self._card(left, "4. Фон и качество")
         ttk.Checkbutton(card, text="Убирать фон автоматически",
                         variable=self.remove_bg).pack(anchor="w")
-        self._scale_row(card, "Порог фона", 8, 90, 32, "",
-                        on_change=self.tolerance_var.set)
-        self._scale_row(card, "Разброс цвета", 0, 30, 5, "",
-                        on_change=self.dither_var.set)
+        self.tol_scale = self._scale_row(card, "Порог фона", 8, 90, 32, "",
+                                         on_change=self.tolerance_var.set)
+        self.dither_scale = self._scale_row(card, "Разброс цвета", 0, 30, 5, "",
+                                            on_change=self.dither_var.set)
         ttk.Label(
             card,
             text="Если фон отделился плохо — сдвиньте порог или выключите галочку.",
@@ -306,7 +342,7 @@ class ScematicApp(ttk.Frame):
 
         # --- 5. построить
         self.build_btn = ttk.Button(
-            left, text="5. Построить   (Ctrl+Enter)",
+            left, text="5. Построить 3D-превью   (Ctrl+Enter)",
             style="Accent.TButton", command=self.start_build,
         )
         self.build_btn.pack(fill="x", pady=(2, 6))
@@ -317,6 +353,11 @@ class ScematicApp(ttk.Frame):
 
         # --- 6. сохранить
         card = self._card(left, "6. Сохранить схематику")
+        ttk.Label(
+            card,
+            text="Кнопки включатся после «Да, это то».",
+            style="Hint.TLabel", wraplength=300, justify="left",
+        ).pack(anchor="w", pady=(0, 6))
         self.save_all_btn = ttk.Button(card, text="Сохранить всё в папку…",
                                        command=self.save_all)
         self.save_all_btn.pack(fill="x", pady=(0, 4))
@@ -336,12 +377,72 @@ class ScematicApp(ttk.Frame):
                                      command=self.save_report_file_dialog)
         self.report_btn.pack(fill="x", pady=1)
 
-        # --- правая часть
+        # ================= правая часть =================
+        toolbar = ttk.Frame(right)
+        toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        ttk.Label(toolbar, text="Превью:", style="Status.TLabel").pack(side="left")
+        self.tab_buttons = {}
+        for key, label in PREVIEW_TABS.items():
+            btn = ttk.Button(
+                toolbar, text=label, style="Tab.TButton",
+                command=lambda k=key: self._switch_view(k),
+            )
+            btn.pack(side="left", padx=(6, 0))
+            self.tab_buttons[key] = btn
+        self.tab_hint = ttk.Label(
+            toolbar, text="", style="Status.TLabel"
+        )
+        self.tab_hint.pack(side="right")
+
         self.preview = PreviewCanvas(right)
-        self.preview.grid(row=0, column=0, sticky="nsew")
+        self.preview.grid(row=1, column=0, sticky="nsew")
+
+        # --- баннер подтверждения
+        self.confirm_bar = ttk.Frame(right, style="Card.TFrame", padding=12)
+        self.confirm_bar.grid(row=2, column=0, sticky="ew", pady=(8, 0))
+        self.confirm_bar.columnconfigure(0, weight=1)
+        ttk.Label(
+            self.confirm_bar, textvariable=self.confirm_var, style="Banner.TLabel",
+            wraplength=760, justify="left",
+        ).grid(row=0, column=0, sticky="w")
+        buttons = ttk.Frame(self.confirm_bar, style="Card.TFrame")
+        buttons.grid(row=0, column=1, sticky="e")
+        self.yes_btn = ttk.Button(
+            buttons, text="✓ Да, это то — сохранить", style="Good.TButton",
+            command=self.confirm_yes,
+        )
+        self.yes_btn.pack(side="left", padx=(0, 8))
+        self.no_btn = ttk.Button(
+            buttons, text="✗ Не то", style="Plain.TButton", command=self.confirm_no
+        )
+        self.no_btn.pack(side="left")
+        self.confirm_bar.grid_remove()
+
+        # --- быстрые правки
+        self.quickfix_bar = ttk.Frame(right, style="Card.TFrame", padding=10)
+        self.quickfix_bar.grid(row=3, column=0, sticky="ew", pady=(8, 0))
+        ttk.Label(
+            self.quickfix_bar, textvariable=self.quickfix_hint, style="Hint.TLabel",
+            wraplength=760, justify="left",
+        ).pack(anchor="w", pady=(0, 6))
+        fixes = ttk.Frame(self.quickfix_bar, style="Card.TFrame")
+        fixes.pack(anchor="w")
+        for text, kind in (
+            ("Крупнее ×1.5", "bigger"),
+            ("Мельче ÷1.5", "smaller"),
+            ("Глубже ×1.5", "deeper"),
+            ("Площе ÷1.5", "flatter"),
+            ("Сменить режим", "mode"),
+            ("Фон: вкл/выкл", "bg"),
+        ):
+            ttk.Button(
+                fixes, text=text, style="Plain.TButton",
+                command=lambda k=kind: self.quick_fix(k),
+            ).pack(side="left", padx=(0, 6))
+        self.quickfix_bar.grid_remove()
 
         bottom = ttk.Frame(right)
-        bottom.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        bottom.grid(row=4, column=0, sticky="ew", pady=(8, 0))
         bottom.columnconfigure(0, weight=1)
         ttk.Label(bottom, textvariable=self.info_var, style="Status.TLabel",
                   justify="left").grid(row=0, column=0, sticky="w")
@@ -349,7 +450,7 @@ class ScematicApp(ttk.Frame):
                                        command=self.open_output_dir)
         self.open_dir_btn.grid(row=0, column=1, sticky="e")
 
-    # ---------- обработчики ----------
+    # ---------- состояние ----------
     def _update_mode_hint(self) -> None:
         self.mode_hint.config(text=MODE_HINTS.get(self.mode.get(), ""))
 
@@ -361,6 +462,37 @@ class ScematicApp(ttk.Frame):
         ):
             btn.config(state=state)
 
+    def _on_settings_changed(self, *_args: object) -> None:
+        if not self._ready or self.result is None:
+            return
+        if self.result.saved:
+            self.status_var.set(
+                "Настройки изменены. Нажмите «Построить», чтобы сделать новую версию."
+            )
+            return
+        # старое превью больше не соответствует настройкам
+        self.confirm_bar.grid_remove()
+        self.quickfix_bar.grid_remove()
+        self.status_var.set("Настройки изменены — нажмите «Построить» и посмотрите превью")
+
+    def _switch_view(self, key: str) -> None:
+        self._view.set(key)
+        self._refresh_preview()
+
+    def _refresh_preview(self) -> None:
+        key = self._view.get()
+        image = self._views.get(key)
+        if image is None and self.result is not None and key == "front":
+            model = self.result.model
+            image = render_front_image(model, scale=max(1, 1400 // max(1, model.grid.shape[0])))
+            self._views["front"] = image
+        if image is None and self.result is not None:
+            image = self._views.get("iso")
+        self.preview.set_image(image)
+        for name, btn in self.tab_buttons.items():
+            btn.config(text=("● " if name == key else "") + PREVIEW_TABS[name])
+
+    # ---------- фото ----------
     def choose_photo(self) -> None:
         path = filedialog.askopenfilename(
             title="Выберите фотографию постройки",
@@ -380,9 +512,17 @@ class ScematicApp(ttk.Frame):
         self.photo_path = Path(path)
         self.photo_label.config(text=self.photo_path.name)
         self.photo_canvas.set_image(thumb)
-        self.status_var.set("Фото загружено — нажмите «Построить»")
+        self.result = None
+        self._views.clear()
+        self.confirm_bar.grid_remove()
+        self.quickfix_bar.grid_remove()
+        self._set_buttons_enabled(False)
+        self.preview.set_image(None)
+        self.status_var.set("Фото загружено — нажмите «Построить 3D-превью»")
+        self.info_var.set("Пока ничего не построено")
         self.progress["value"] = 0
 
+    # ---------- шаг 1: превью ----------
     def _read_settings(self) -> BuildSettings:
         depth_text = self.depth_var.get()
         depth = 0 if depth_text in ("авто", "", None) else int(depth_text)
@@ -397,37 +537,122 @@ class ScematicApp(ttk.Frame):
             dither=self.dither_var.get(),
         )
 
+    def _request(self) -> BuildRequest:
+        assert self.photo_path is not None
+        return BuildRequest(
+            photo=self.photo_path,
+            out_dir=self.photo_path.parent / f"{self.photo_path.stem}_scematic",
+            name=self.photo_path.stem,
+            settings=self._read_settings(),
+            make_preview=True,
+            make_report=True,
+        )
+
     def start_build(self) -> None:
-        if self.worker is not None and self.worker.is_alive():
+        if self._busy():
             return
         if not self.photo_path:
             messagebox.showinfo("Нужно фото", "Сначала откройте фотографию постройки.")
             return
-        settings = self._read_settings()
-        out_dir = self.photo_path.parent / f"{self.photo_path.stem}_scematic"
-        request = BuildRequest(
-            photo=self.photo_path,
-            out_dir=out_dir,
-            name=self.photo_path.stem,
-            settings=settings,
-            make_preview=True,
-            make_report=True,
-        )
+        request = self._request()
+        self.confirm_bar.grid_remove()
+        self.quickfix_bar.grid_remove()
+        self._set_buttons_enabled(False)
         self.build_btn.config(state="disabled")
-        self.status_var.set("Считаю…")
         self.progress["value"] = 0
-
-        def progress(stage: str, fraction: float) -> None:
-            self.events.put(("progress", stage, fraction))
+        self.status_var.set("Считаю постройку…")
 
         def work() -> None:
             try:
-                self.events.put(("done", build(request, progress)))
-            except Exception as exc:  # noqa: BLE001 — текст покажем пользователю
+                self.events.put(("preview", prepare(request, self._progress), request))
+            except Exception as exc:  # noqa: BLE001
                 self.events.put(("error", str(exc), traceback.format_exc()))
 
+        self._start_worker(work, "preview")
+
+    # ---------- шаг 2: подтверждение ----------
+    def confirm_yes(self) -> None:
+        if self.result is None or self._busy():
+            return
+        result = self.result
+        request = self._request()
+        if result.saved:
+            self.status_var.set("Файлы уже сохранены")
+            return
+        self.confirm_bar.grid_remove()
+        self.quickfix_bar.grid_remove()
+        self.yes_btn.config(state="disabled")
+        self.status_var.set("Сохраняю файлы схематики…")
+
+        def work() -> None:
+            try:
+                self.events.put(("saved", finalize(result, request, self._progress)))
+            except Exception as exc:  # noqa: BLE001
+                self.events.put(("error", str(exc), traceback.format_exc()))
+
+        self._start_worker(work, "save")
+
+    def confirm_no(self) -> None:
+        self.confirm_bar.grid_remove()
+        self.quickfix_bar.grid_remove()
+        self.status_var.set(
+            "Не то — поправьте настройки слева (тип, ширина, глубина, фон) "
+            "или выберите быструю правку."
+        )
+        self.quickfix_bar.grid()
+
+    # ---------- быстрые правки ----------
+    def _set_scale(self, scale: ttk.Scale, value: float) -> None:
+        low = float(scale.cget("from"))
+        high = float(scale.cget("to"))
+        value = max(low, min(high, float(value)))
+        scale.set(value)
+        label = getattr(scale, "_value_label", None)
+        if label is not None:
+            label.config(text=f"{int(value)}{getattr(scale, '_suffix', '')}")
+
+    def quick_fix(self, kind: str) -> None:
+        if not self.photo_path:
+            return
+        width = max(32, min(400, int(self.width_var.get())))
+        if kind == "bigger":
+            self._set_scale(self.width_scale, min(400, round(width * 1.5)))
+        elif kind == "smaller":
+            self._set_scale(self.width_scale, max(32, round(width / 1.5)))
+        elif kind == "deeper":
+            self._nudge_depth(1.5)
+        elif kind == "flatter":
+            self._nudge_depth(1 / 1.5)
+        elif kind == "mode":
+            order = list(MODES.keys())
+            self.mode.set(order[(order.index(self.mode.get()) + 1) % len(order)])
+        elif kind == "bg":
+            self.remove_bg.set(not self.remove_bg.get())
+        self._update_mode_hint()
+        self.start_build()
+
+    def _nudge_depth(self, factor: float) -> None:
+        text = self.depth_var.get()
+        if text in ("авто", "", None):
+            current = {"volume": 24, "facade": 14, "lathe": 70, "flat": 1}[self.mode.get()]
+        else:
+            current = int(text)
+        value = max(1, min(128, round(current * factor)))
+        self.depth_var.set(str(value))
+
+    # ---------- потоки ----------
+    def _busy(self) -> bool:
+        if self.worker is not None and self.worker.is_alive():
+            return True
+        return False
+
+    def _start_worker(self, work, kind: str) -> None:
+        self._busy_kind = kind
         self.worker = threading.Thread(target=work, daemon=True)
         self.worker.start()
+
+    def _progress(self, stage: str, fraction: float) -> None:
+        self.events.put(("progress", stage, fraction))
 
     def _poll_events(self) -> None:
         try:
@@ -437,43 +662,64 @@ class ScematicApp(ttk.Frame):
                     _, stage, fraction = event
                     self.status_var.set(stage)
                     self.progress["value"] = fraction * 100
-                elif event[0] == "done":
-                    self._on_build_done(event[1])
+                elif event[0] == "preview":
+                    self._on_preview_ready(event[1])
+                elif event[0] == "saved":
+                    self._on_saved(event[1])
                 elif event[0] == "error":
-                    self._on_build_error(event[1], event[2])
+                    self._on_error(event[1], event[2])
         except queue.Empty:
             pass
         self.after(120, self._poll_events)
 
-    def _on_build_done(self, result: BuildResult) -> None:
+    def _on_preview_ready(self, result: BuildResult) -> None:
         self.result = result
+        self._busy_kind = ""
         self.build_btn.config(state="normal")
+        self.yes_btn.config(state="normal")
         self.progress["value"] = 100
+        self._views = {}
+        if result.preview_image is not None:
+            self._views["iso"] = result.preview_image
+        if result.sheet_image is not None:
+            self._views["sheet"] = result.sheet_image
         model = result.model
         w, h, d = model.size
-        self.status_var.set(
-            f"Готово: {w}×{h}×{d} блоков, всего блоков {model.solid_count:,}".replace(",", " ")
-        )
         top = ", ".join(
             f"{model.palette.blocks[i].short_name} ×{c}" for i, c in model.block_counts()[:5]
         )
         notes = "; ".join(model.notes[-2:]) if model.notes else ""
-        self.info_var.set(
-            f"Постройка {w} × {h} × {d}.  Чаще всего: {top}\n{notes}"
+        self.info_var.set(f"Постройка {w} × {h} × {d}.  Чаще всего: {top}\n{notes}")
+        self.confirm_var.set(
+            f"3D-превью готово: {w} × {h} × {d} блоков, всего {model.solid_count:,}.".replace(",", " ")
+            + "  То, что нужно?"
         )
-        image = None
-        if result.preview and Path(result.preview).exists():
-            try:
-                image = Image.open(result.preview).convert("RGB")
-            except Exception:
-                image = None
-        if image is None:
-            image = render_isometric(model, max_size=1400)
-        self.preview.set_image(image)
-        self._set_buttons_enabled(True)
+        self.status_var.set("Посмотрите превью: «Да, это то» — и сохраню файлы")
+        self._refresh_preview()
+        self.confirm_bar.grid()
+        self.quickfix_bar.grid_remove()
+        self._set_buttons_enabled(False)
 
-    def _on_build_error(self, message: str, trace: str) -> None:
+    def _on_saved(self, result: BuildResult) -> None:
+        self.result = result
+        self._busy_kind = ""
         self.build_btn.config(state="normal")
+        self.progress["value"] = 100
+        folder = result.files[0].parent if result.files else ""
+        self.status_var.set(f"Файлы сохранены в {folder}")
+        self._set_buttons_enabled(True)
+        self.quickfix_bar.grid_remove()
+        messagebox.showinfo(
+            "Готово",
+            f"Постройка сохранена:\n{folder}\n\n"
+            "Там .schem, .litematic, превью и список блоков.\n"
+            "Кнопки слева помогут сохранить файлы ещё куда-нибудь.",
+        )
+
+    def _on_error(self, message: str, trace: str) -> None:
+        self._busy_kind = ""
+        self.build_btn.config(state="normal")
+        self.yes_btn.config(state="normal")
         self.progress["value"] = 0
         self.status_var.set("Не получилось построить")
         print(trace, file=sys.stderr)
@@ -483,10 +729,10 @@ class ScematicApp(ttk.Frame):
             f"меньшую ширину или выключите «Убирать фон».",
         )
 
-    # ---------- сохранение ----------
+    # ---------- сохранение вручную ----------
     def _need_result(self) -> BuildResult | None:
         if self.result is None:
-            messagebox.showinfo("Пока нечего сохранять", "Сначала постройте схематику.")
+            messagebox.showinfo("Пока нечего сохранять", "Сначала постройте превью.")
             return None
         return self.result
 
@@ -577,13 +823,13 @@ class ScematicApp(ttk.Frame):
         )
         if not path:
             return
-        save_png(render_isometric(result.model, max_size=1600), path)
+        image = result.preview_image or render_isometric(result.model, max_size=1600)
+        save_png(image, path)
         try:
-            save_png(
-                render_sheet(result.model, self.photo_path, max_size=1200,
-                             title=self._base_name()),
-                str(Path(path).with_name(Path(path).stem + "_sheet.png")),
+            sheet = result.sheet_image or render_sheet(
+                result.model, self.photo_path, max_size=1200, title=self._base_name()
             )
+            save_png(sheet, str(Path(path).with_name(Path(path).stem + "_sheet.png")))
         except Exception:
             pass
         self.status_var.set(f"Превью сохранено: {path}")
@@ -620,11 +866,19 @@ class ScematicApp(ttk.Frame):
             write_structure(result.model, out / f"{name}.nbt", name=name)
         except ValueError:
             have_nbt = False
-        save_png(render_isometric(result.model, max_size=1600), out / f"{name}_preview.png")
         save_png(
-            render_sheet(result.model, self.photo_path, max_size=1200, title=name),
-            out / f"{name}_sheet.png",
+            result.preview_image or render_isometric(result.model, max_size=1600),
+            out / f"{name}_preview.png",
         )
+        try:
+            save_png(
+                result.sheet_image or render_sheet(
+                    result.model, self.photo_path, max_size=1200, title=name
+                ),
+                out / f"{name}_sheet.png",
+            )
+        except Exception:
+            pass
         write_report_file(result.model, out / f"{name}_blocks.txt")
         self.status_var.set(f"Сохранено в {out}")
         formats = "schem, litematic" + (", nbt" if have_nbt else "")
@@ -636,6 +890,9 @@ class ScematicApp(ttk.Frame):
 
     def open_output_dir(self) -> None:
         if self.result is None or not self.result.files:
+            messagebox.showinfo(
+                "Папка", "Файлы появятся после подтверждения превью (кнопка «Да, это то»)."
+            )
             return
         folder = self.result.files[0].parent
         try:
@@ -653,8 +910,8 @@ def main() -> None:
     _set_dpi_awareness()
     root = tk.Tk()
     root.title(f"{APP_TITLE}  v{__version__}")
-    root.geometry("1280x820")
-    root.minsize(1060, 680)
+    root.geometry("1300x860")
+    root.minsize(1080, 700)
     root.configure(bg=BG)
     ScematicApp(root)
     root.mainloop()

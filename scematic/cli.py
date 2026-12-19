@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from .core.palette import PALETTE_PRESETS
-from .core.pipeline import BuildRequest, build
+from .core.pipeline import BuildRequest, build, prepare
 from .core.voxel import MODES, BuildSettings
 
 
@@ -32,6 +33,11 @@ def make_parser() -> argparse.ArgumentParser:
         help="через запятую: schem,litematic,nbt",
     )
     p.add_argument("--no-preview", action="store_true", help="не рисовать превью")
+    p.add_argument(
+        "--preview-only",
+        action="store_true",
+        help="только 3D-превью (PNG), без файлов схематики",
+    )
     p.add_argument("--no-report", action="store_true", help="не писать список блоков")
     p.add_argument("--preview-size", type=int, default=1200)
     return p
@@ -64,6 +70,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[{int(fraction * 100):>3}%] {stage}")
 
     try:
+        if args.preview_only:
+            result = prepare(request, progress)
+            out_dir = Path(args.out)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            if result.preview_image is not None:
+                from .core.render import save_png
+
+                result.preview = save_png(
+                    result.preview_image, out_dir / f"{(args.name or Path(args.photo).stem)}_preview.png"
+                )
+            print()
+            print(result.report_text)
+            print()
+            if result.preview:
+                print(f"превью:    {result.preview}")
+            print("Файлы схематики не сохранены (--preview-only).")
+            return 0
         result = build(request, progress)
     except Exception as exc:  # noqa: BLE001 — в CLI показываем текст ошибки
         print(f"Ошибка: {exc}", file=sys.stderr)

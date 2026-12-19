@@ -34,7 +34,13 @@ from scematic.core.exporters import (  # noqa: E402
     write_structure,
 )
 from scematic.core.palette import Palette  # noqa: E402
+from scematic.core.pipeline import (  # noqa: E402
+    BuildRequest,
+    finalize,
+    prepare,
+)
 from scematic.core.voxel import (  # noqa: E402
+    BuildSettings,
     VoxelModel,
     despeckle,
     erode,
@@ -341,11 +347,46 @@ def test_palette() -> None:
     )
 
 
+def test_pipeline_stages() -> None:
+    """Сначала превью (без файлов), потом сохранение — как в окне программы."""
+    print("два этапа: превью -> подтверждение -> файлы")
+    from PIL import Image, ImageDraw
+
+    photo = Path("/tmp/_stage_photo.png")
+    img = Image.new("RGB", (320, 400), (120, 170, 220))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((110, 90, 210, 380), fill=(230, 228, 220))
+    draw.ellipse((95, 40, 225, 150), fill=(200, 170, 60))
+    img.save(photo)
+
+    out_dir = Path("/tmp/_stage_out")
+    if out_dir.exists():
+        import shutil
+
+        shutil.rmtree(out_dir)
+
+    settings = BuildSettings(width=48, mode="lathe", shell=1)
+    request = BuildRequest(photo=photo, out_dir=out_dir, name="stage", settings=settings)
+
+    result = prepare(request)
+    check("превью нарисовано", result.preview_image is not None)
+    check(
+        "файлов пока нет",
+        result.files == [] and not any(out_dir.glob("stage.*")),
+    )
+
+    finalize(result, request)
+    check("файлы появились", len(result.files) == 2 and all(f.exists() for f in result.files))
+    check("превью сохранено файлом", result.preview is not None and result.preview.exists())
+    check("список блоков сохранён", result.report is not None and result.report.exists())
+    check("результат помечен подтверждённым", result.confirmed and result.saved)
+
+
 def main() -> int:
     print("Проверка scematic\n")
     for test in (
         test_varints, test_bits, test_palette, test_geometry,
-        test_schem, test_litematic, test_structure,
+        test_schem, test_litematic, test_structure, test_pipeline_stages,
     ):
         test()
         print()
