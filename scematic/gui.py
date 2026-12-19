@@ -171,6 +171,7 @@ class ScematicApp(ttk.Frame):
         self.shell_var = tk.IntVar(value=2)
         self.palette_var = tk.StringVar(value=PALETTE_PRESETS["all"])
         self.remove_bg = tk.BooleanVar(value=True)
+        self.cut_through = tk.BooleanVar(value=True)
         self.tolerance_var = tk.IntVar(value=32)
         self.dither_var = tk.IntVar(value=5)
         self.status_var = tk.StringVar(value="Откройте фотографию постройки")
@@ -191,7 +192,8 @@ class ScematicApp(ttk.Frame):
 
         for var in (
             self.mode, self.width_var, self.depth_var, self.shell_var,
-            self.palette_var, self.remove_bg, self.tolerance_var, self.dither_var,
+            self.palette_var, self.remove_bg, self.cut_through,
+            self.tolerance_var, self.dither_var,
         ):
             var.trace_add("write", self._on_settings_changed)
         self._ready = True
@@ -330,13 +332,16 @@ class ScematicApp(ttk.Frame):
         card = self._card(left, "4. Фон и качество")
         ttk.Checkbutton(card, text="Убирать фон автоматически",
                         variable=self.remove_bg).pack(anchor="w")
+        ttk.Checkbutton(card, text="Вырезать небо/щели насквозь",
+                        variable=self.cut_through).pack(anchor="w")
         self.tol_scale = self._scale_row(card, "Порог фона", 8, 90, 32, "",
                                          on_change=self.tolerance_var.set)
         self.dither_scale = self._scale_row(card, "Разброс цвета", 0, 30, 5, "",
                                             on_change=self.dither_var.set)
         ttk.Label(
             card,
-            text="Если фон отделился плохо — сдвиньте порог или выключите галочку.",
+            text="Если фон отделился плохо — сдвиньте порог или выключите галочку. "
+                 "Снятая галочка «насквозь» закрашивает просветы цветом постройки.",
             style="Hint.TLabel", wraplength=300, justify="left",
         ).pack(anchor="w", pady=(4, 0))
 
@@ -533,6 +538,7 @@ class ScematicApp(ttk.Frame):
             shell=self.shell_var.get(),
             preset=PALETTE_BY_LABEL.get(self.palette_var.get(), "all"),
             remove_background=self.remove_bg.get(),
+            cut_through=self.cut_through.get(),
             bg_tolerance=self.tolerance_var.get(),
             dither=self.dither_var.get(),
         )

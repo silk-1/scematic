@@ -44,6 +44,7 @@ class BuildSettings:
     bg_tolerance: int = 32
     dither: int = 5                  # разброс цвета, чтобы не было «пятен»
     despeckle: bool = True
+    cut_through: bool = True         # вырезать небо/щели насквозь (а не закрашивать)
     max_voxels: int = 30_000_000
 
     def validate(self) -> None:
@@ -208,18 +209,21 @@ def build_model(analysis: PhotoAnalysis, palette: Palette, settings: BuildSettin
             "Уменьшите ширину или глубину."
         )
 
-    # «просветы» фона: для фасада/объёма это дырки, для тела вращения — закрашиваем
+    # «просветы» фона: небо сквозь решётку, щели между ветками и т.п.
     if settings.remove_background and analysis.bg_colors is not None and mask.any():
         bg_dist = _distance_to_colors(rgb, np.asarray(analysis.bg_colors, dtype=np.float32))
-        see_through = mask & (bg_dist < float(settings.bg_tolerance) * 1.5)
+        see_through = mask & (bg_dist < float(settings.bg_tolerance))
+        # низ кадра (земля, газон, дорожка) не вырезаем: это часть диорамы
+        rows = np.arange(h)[:, None] < h * 0.78
+        see_through = see_through & rows
         if see_through.any():
-            if settings.mode == "lathe":
+            if settings.mode == "lathe" or not settings.cut_through:
                 rgb, patched = fill_background_holes(
                     rgb, mask, analysis.bg_colors, analysis.background_rgb,
                     tolerance=float(settings.bg_tolerance) * 1.8,
                 )
                 if patched:
-                    notes.append("просветы фона закрашены (для тела вращения)")
+                    notes.append("просветы фона закрашены цветом постройки")
             else:
                 mask = mask & ~see_through
                 notes.append("сквозь щели видно фон — там будет воздух")

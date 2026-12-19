@@ -25,6 +25,11 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument("-s", "--shell", type=int, default=2, help="толщина стенок, 0 = заливать")
     p.add_argument("--palette", choices=list(PALETTE_PRESETS), default="all")
     p.add_argument("--no-bg", action="store_true", help="не убирать фон")
+    p.add_argument(
+        "--no-cut",
+        action="store_true",
+        help="не вырезать просветы фона насквозь (закрашивать их)",
+    )
     p.add_argument("--tolerance", type=int, default=32, help="порог отделения фона")
     p.add_argument("--dither", type=int, default=5, help="разброс цвета (0..40)")
     p.add_argument(
@@ -52,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         shell=args.shell,
         preset=args.palette,
         remove_background=not args.no_bg,
+        cut_through=not args.no_cut,
         bg_tolerance=args.tolerance,
         dither=args.dither,
     )
